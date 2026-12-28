@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ownersread"
+version = "0.1.0"
+description = "Reads whole books and documents (PDF, EPUB, web) into notes that a second AI model checks, and finds the answers in them in English and Thai."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Natthasith Pongpetch", email = "natthasithp@users.noreply.github.com" }]
+keywords = ["reading", "notes", "books", "pdf", "epub", "meilisearch", "rag", "llm", "ai-agents", "thai"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Natural Language :: Thai",
+    "Topic :: Text Processing :: Indexing",
+]
+dependencies = ["lxml>=5", "protego>=0.3", "pypdf>=5", "trafilatura>=2"]
+
+[project.scripts]
+ownersread = "ownersread.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/natthasithp/OwnersRead"
+Source = "https://github.com/natthasithp/OwnersRead"
+Changelog = "https://github.com/natthasithp/OwnersRead/blob/main/CHANGELOG.md"
+Issues = "https://github.com/natthasithp/OwnersRead/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
