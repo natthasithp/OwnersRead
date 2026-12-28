@@ -6,5 +6,5 @@ from .search import SearchError
 from .settings import Settings, SettingsError
 from .source import SourceError
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["Busy", "Library", "OwnersRead", "SearchError", "Settings", "SettingsError", "SourceError"]

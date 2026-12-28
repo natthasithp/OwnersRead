@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ownersread"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reads whole books and documents (PDF, EPUB, web) into notes that a second AI model checks, and finds the answers in them in English and Thai."
 readme = "README.md"
 requires-python = ">=3.10"

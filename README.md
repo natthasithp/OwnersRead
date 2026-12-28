@@ -101,8 +101,17 @@ On 28 December 2026, against the system this package was made from, on the owner
 The search was measured without a reranker, on 1,419 pieces. The models were free ones: DeepSeek V4.1 Flash wrote, a small Gemini model checked, bge-m3 made the vectors. **Free models refuse calls when
 they are busy**: on the day of the test the writer turned away most of them for about an hour. The queue waits then, and nothing is lost, but a book takes longer.
 
-**Not measured yet: whole answers.** Of 43 questions prepared for that, 7 have been answered so far, because the free model refused the rest. All 7 gave the same facts as the system
-this package was made from. The order the reranker gives with this package's instruction is not measured either.
+**Whole answers.** 43 questions on the same two books, 23 of them asked in earlier tests and 20 made from sentences of the second book, answered by a free DeepSeek model:
+
+| | Right | Partly right | Wrong | Not answered |
+|---|---|---|---|---|
+| 43 questions | 42 | 1 | 0 | 0 |
+
+The partly right one was asked how a risk analysis is done and explained mainly risk assessment, which is one part of it. An AI assistant read every answer next to the text of the book or the
+prepared answer; no person and no second model graded them. The questions took about 364,000 tokens together, and the free model was busy often: 88 calls that worked needed 157 more tries.
+A question that is not answered because the model refuses is not a wrong answer: ask it again.
+
+Not measured: how much a reranker improves the order.
 
 These are small numbers from one library. Answers depend on your answering model, so measure on your own books.
 
