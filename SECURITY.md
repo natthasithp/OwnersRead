@@ -13,5 +13,5 @@ The name of a site is looked up once for the check and once more for the connect
 Run OwnersRead where that does not matter, or behind a firewall that forbids it.
 
 What goes out: the address of a document to its own site (and to the fallback reader, if you name one); the text of a document to your writer, your
-checker and your embedder; a question and the first lines of the notes found to your translator, reranker and embedder. Nothing else, and nothing to us.
+checker and your embedder; a question and the first lines of the notes found to your translator, reranker and embedder. No other data is sent, and none is sent to the maintainer.
 Do not read a private document with a model whose provider trains on what it gets.

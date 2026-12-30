@@ -1,14 +1,18 @@
 # OwnersRead
 
-Reads whole books and documents into notes, has a second AI model check each note against the source, and finds the answers in English or Thai.
+OwnersRead converts complete books and documents into notes, verifies each note against its source with a second model, and provides search in English and Thai.
 
-A summary loses what you need later: the number in the third table, the breed it belongs to. OwnersRead cuts a document into parts and writes one
-note for each. A note has the ideas on top, every figure of the part under them, and the original text at the end. All of it can be searched.
+Summaries omit details such as individual table values and the entities to which they refer. OwnersRead divides a document into parts and writes one note per part. A note contains the key statements, every figure of
+the part, and the original text. All content is searchable.
 
-Our own system reads this way every night. A job works through a queue of books, articles and web pages, and our AI agents answer from the notes.
-We run the package's functions (cutting, prompts, quote and figure checks, EPUB and web page reading, `robots.txt`, search pieces, the second
-language) inside our own job, with our own queue and search. The `ownersread` command and the `OwnersRead` class put the same functions together for
-a computer that has none of that. We do not run those two ourselves.
+## Features
+
+- Input formats: PDF, EPUB, web pages and web books
+- Deterministic verification of quotations and figures, and verification of the remaining content by a second model
+- Hybrid search by keyword and meaning, with queries in English or Thai against both languages
+- Resumable queue with a report of missing parts
+- Compliance with `robots.txt`
+- Command-line interface and Python API
 
 ## Install
 
@@ -16,13 +20,13 @@ a computer that has none of that. We do not run those two ourselves.
 pip install ownersread
 ```
 
-Linux, Python 3.10 or newer. It reads PDF, EPUB, web pages and web books. You also need:
+Linux, Python 3.10 or newer. Supported formats are PDF, EPUB, web pages and web books. Further requirements:
 
 - [Meilisearch](https://www.meilisearch.com), one container is enough (tested with 1.60)
 - three models with an OpenAI-style address: one that writes, another one that checks, and one that makes embeddings (bge-m3 knows both languages).
-  Free ones will do; ours are free.
+  Free models are sufficient.
 
-## Example
+## Quick start
 
 ```bash
 ownersread setup                                   # writes settings.json: put your models in
@@ -64,10 +68,10 @@ books.search("eggs in the first year", k=5)["hits"]
 books.open("poultry/the-bluefoot-hen-p02.md")["text"]
 ```
 
-OwnersRead finds and opens notes. It does not write the answer. Tell your agent to answer only from the notes, and to say so when they do not hold the
+OwnersRead finds and opens notes. It does not generate answers. The calling agent should be instructed to answer only from the notes and to report when they do not contain the
 answer.
 
-## Commands
+## Command-line reference
 
 | Command | What it does |
 |---|---|
@@ -82,7 +86,7 @@ answer.
 
 `-s FILE` before the command names another settings file, `-v` says more.
 
-## Settings
+## Configuration
 
 Keys never stand in the file, only the names of the variables that hold them.
 
@@ -99,34 +103,34 @@ Keys never stand in the file, only the names of the variables that hold them.
 
 ## How it works
 
-- **It reads to the end.** A document is cut into parts of 6,500 characters, and all parts are on the list before the first one is written. The writer
+- **Complete coverage.** A document is cut into parts of 6,500 characters, and all parts are on the list before the first one is written. The writer
   and the checker see the same whole part, and the end of the part before it.
-- **Code checks what code can.** A quote stays in a note only when it stands in the source. Every sentence or table row with a figure the writer left out
+- **Deterministic checks.** A quote stays in a note only when it stands in the source. Every sentence or table row with a figure the writer left out
   is added, word for word.
-- **A second model checks the rest**: made-up facts, a number given to the wrong group, a word turned round. A refused note is written once more with the
+- **Verification by a second model**: invented facts, numbers assigned to the wrong group, inverted statements. A refused note is written once more with the
   reason. Without a verdict the note waits. After three runs without a good note, the part is reported as missing.
-- **A stop loses nothing.** Drafts and the queue are on disk. When a document is read again, its old notes stay in the search until the first new one has
+- **Resumable processing.** Drafts and the queue are on disk. When a document is read again, its old notes stay in the search until the first new one has
   passed, and are kept in a folder.
-- **It searches by words and by meaning.** One hit for a document, its other parts named; a passage with your exact words first; the rest ordered by a
+- **Hybrid search.** One hit for a document, its other parts named; a passage with your exact words first; the rest ordered by a
   model. When a model is busy the search still answers, in the plain order. When the search itself is down it raises an error and never says "nothing
   found".
-- **It keeps to the rules of the site**: `robots.txt`, also where it names AI bots, and pages that forbid use with AI. Only public addresses are opened.
+- **Compliance with site rules**: `robots.txt`, also where it names AI bots, and pages that forbid use with AI. Only public addresses are opened.
 
-## Limits
+## Limitations
 
-- **It does not make a wrong book right.** A note says what the source says.
-- **The checker misses things.** It is good at numbers and weak at turned words; see the numbers below. The original text stands in every note for that
-  reason.
+- **Errors in the source are retained.** A note reproduces the content of its source.
+- **The checker does not detect every error.** Detection is reliable for numbers and weak for inverted statements (see [Measurements](#measurements)). Every note therefore contains
+  the original text.
 - **No scanned pages, no pictures, no diagrams.** A PDF without text is refused. Tables come as well as your PDF reader brings them.
 - **No other languages.** Sources in other languages may work; the search words, the translation and the tests are English and Thai.
 - **It does not stop every order hidden in a web page.** Paragraphs with well-known phrases ("ignore the previous instructions") are taken out. A new
   wording gets through. `OwnersRead("settings.json", clean=my_filter)` puts your own filter in its place.
-- **It is no licence.** Whether you may keep notes and the text of a book is for you to know. The notes hold the full text: do not publish them.
+- **No rights are granted.** The user is responsible for the right to store notes and the text of a book. The notes contain the full text and must not be published.
 - **Small libraries.** It is made for thousands of notes on one computer, not for millions.
 
-## Measured
+## Measurements
 
-On 28 December 2026, against the system this package was made from, on our own library:
+Measured on 28 December 2026 on the library of the maintainer, in comparison with the system from which the package was extracted:
 
 | What | Result |
 |---|---|
@@ -134,13 +138,13 @@ On 28 December 2026, against the system this package was made from, on our own l
 | Cutting notes into pieces for the search | the same for 3,053 of 3,056 notes; in 3 a long line is cut one word apart |
 | 6 documents fetched by both (web page, PDF, EPUB) | at least 99.9% of the words the same |
 | 83 notes on two public farming books: figures of the source that are missing | 0 notes |
-| The checker on 78 of these notes, none of them wrong as far as we know | 78 passed |
+| The checker on 78 of these notes, without known errors | 78 passed |
 | The checker on 12 planted errors | 6 of 6 wrong numbers found, **4 of 6 turned words** |
 | 20 questions made from these books, both languages searched: the part with the answer among the first 5 hits | 14; among the hits and the other parts they name: 20 |
 
-The search was measured without a reranker, on 1,419 pieces. How much a reranker improves the order was not measured. DeepSeek V4.1 Flash wrote, a small
-Gemini model checked, bge-m3 made the vectors, all free. Free models refuse calls when they are busy: on the day of the test the writer turned away most
-of them for about an hour. The queue waits then and nothing is lost, but a book takes longer.
+The search was measured without a reranker, on 1,419 pieces. How much a reranker improves the order was not measured. Writer: DeepSeek V4.1 Flash;
+checker: a small Gemini model; embeddings: bge-m3; all free of charge. Free models reject calls under load: on the day of the test the writer rejected most
+calls for about an hour. In this case the queue waits without loss of data, and processing takes longer.
 
 43 questions on the same two books, 23 of them asked in earlier tests and 20 made from sentences of the second book, answered by a free DeepSeek model:
 
@@ -148,34 +152,40 @@ of them for about an hour. The queue waits then and nothing is lost, but a book 
 |---|---|---|---|---|
 | 43 questions | 42 | 1 | 0 | 0 |
 
-The partly right one was asked how a risk analysis is done and explained mainly risk assessment, which is one part of it. An AI assistant read every
-answer next to the text of the book or the prepared answer; no person and no second model graded them. The questions took about 364,000 tokens together,
-and 88 calls that worked needed 157 more tries because the model was busy.
+The partly correct answer concerned the procedure of a risk analysis and covered mainly risk assessment, which is one part of it. An AI assistant graded every
+answer against the text of the book or a prepared answer; no person and no second model graded them. The questions required about 364,000 tokens in total,
+and 88 successful calls required 157 additional attempts because the model was overloaded.
 
-These are small numbers from one library. Answers depend on your answering model, so measure on your own books.
+The samples are small and originate from one library. Answer quality depends on the answering model, so results for other libraries must be measured separately.
+
+## Production use
+
+On the maintainer's production system, a nightly job processes a queue of books, articles and web pages, and AI agents answer from the resulting notes. The job uses the functions of the package (segmentation, prompts, quotation and
+figure checks, EPUB and web page reading, `robots.txt`, search segments, second language) with its own queue and search. The `ownersread` command and the `OwnersRead` class combine the same functions for
+stand-alone use; these two are not in production use there.
 
 ## Releases
 
-A new version is published as a trial first, with a number that ends in `rc1`. pip gives you a trial only when you ask for it, by that exact number or
-with `--pre`. We run the trial on our own server. If nothing breaks, the same code is published as the real version. If something does, we fix it and
-publish the next trial. We started this on 29 December 2026; 0.1.1 came out before that.
+Every version is first published as a release candidate, numbered `rc1` and upwards. pip installs a candidate only if the exact version or `--pre` is
+specified. The candidate is deployed on the maintainer's production system. If no fault occurs, the same code is published as the final version; otherwise a
+corrected candidate follows. This procedure has been in effect since 29 December 2026; 0.1.1 was released before it.
 
-What changed in each version is in the [CHANGELOG](https://github.com/natthasithp/OwnersRead/blob/main/CHANGELOG.md).
+Changes per version are listed in the [CHANGELOG](https://github.com/natthasithp/OwnersRead/blob/main/CHANGELOG.md).
 
 ## The Owners packages
 
 Each one installs and works on its own.
 
-- [OwnersAsk](https://github.com/natthasithp/OwnersAsk): hands a whole task to a cheaper model and returns one small packet
-- [OwnersEdit](https://github.com/natthasithp/OwnersEdit): picks which past edits the next AI draft may see
-- [OwnersFix](https://github.com/natthasithp/OwnersFix): checks a fix an AI made by itself before it goes in
-- [OwnersMask](https://github.com/natthasithp/OwnersMask): turns a database dump into a copy with made-up people in it
-- [OwnersNumbers](https://github.com/natthasithp/OwnersNumbers): checks that every figure in a text stands in its sources
-- [OwnersRead](https://github.com/natthasithp/OwnersRead): turns books and documents into checked, searchable notes
-- [OwnersSecret](https://github.com/natthasithp/OwnersSecret): hides secret values in what an AI coding agent reads back
-- [OwnersTrace](https://github.com/natthasithp/OwnersTrace): counts the library functions your tests really call
-- [OwnersUpdate](https://github.com/natthasithp/OwnersUpdate): updates a Docker Compose service, and rolls it back with its data when the check fails
-- [OwnersWord](https://github.com/natthasithp/OwnersWord): lets an AI agent act only on an order the owner typed
+- [OwnersAsk](https://github.com/natthasithp/OwnersAsk): delegates a task to a lower-cost model and returns one size-capped, draft-only packet
+- [OwnersEdit](https://github.com/natthasithp/OwnersEdit): selects which past edits the next AI draft may use, separated by recipient
+- [OwnersFix](https://github.com/natthasithp/OwnersFix): checks a fix generated by an AI agent for weakened tests and protected paths before it is merged
+- [OwnersMask](https://github.com/natthasithp/OwnersMask): replaces personal data in PostgreSQL and MariaDB dumps with consistent synthetic values
+- [OwnersNumbers](https://github.com/natthasithp/OwnersNumbers): verifies that every figure in a text occurs in its sources
+- [OwnersRead](https://github.com/natthasithp/OwnersRead): converts books and documents into source-checked, searchable notes
+- [OwnersSecret](https://github.com/natthasithp/OwnersSecret): masks secret values in the tool output of an AI coding agent
+- [OwnersTrace](https://github.com/natthasithp/OwnersTrace): counts the library functions that a test run executes
+- [OwnersUpdate](https://github.com/natthasithp/OwnersUpdate): updates a Docker Compose service and restores version and data when a check fails
+- [OwnersWord](https://github.com/natthasithp/OwnersWord): permits agent actions only on an order typed by the owner
 
 MIT licensed.
 
@@ -186,4 +196,4 @@ pip install -e ".[test]"
 pytest
 ```
 
-The tests need no network and no model. Every text in them is made up; please keep it so.
+The tests need no network and no model. All texts in the tests are synthetic, which contributions must preserve.
